@@ -96,14 +96,8 @@
         "com.unity.modules.imgui": "1.0.0"
       }
     },
-    "nl.dutchskull.aspire-integration": {
-      "version": "file:AspireIntegration",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
-    "nl.dutchskull.configuration-manager": {
-      "version": "file:ConfigurationManager",
+    "nl.dutchskull.unity-configuration": {
+      "version": "file:Unity.Configuration",
       "depth": 0,
       "source": "embedded",
       "dependencies": {}
