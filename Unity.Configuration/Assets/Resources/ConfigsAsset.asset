@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b5cdc7c1d684566bc2ffb8a14af89e4, type: 3}
   m_Name: ConfigsAsset
   m_EditorClassIdentifier: 
-  environment: "{\r\n  \"Editor\": {\r\n    \"Mode\": \"Test\"\r\n  }\r\n}"
+  environment: "{\r\n  \"test\": \"test\"\r\n}"

@@ -9,7 +9,9 @@ using System.Text;
 using UnityEngine;
 using ConfigToJson;
 
+#if UNITY_EDITOR
 [InitializeOnLoad]
+#endif
 public static class ConfigSourceRegistry
 {
     private static ConfigSourcesAsset _persistentSources;
@@ -39,37 +41,7 @@ public static class ConfigSourceRegistry
 #if UNITY_EDITOR
     private static void EnsurePersistentAssetExists()
     {
-        string directory = Path.GetDirectoryName(Constants.PersistentAssetPath);
-        EnsureFolderPathExists(directory);
-
-        _persistentSources = AssetDatabase.LoadAssetAtPath<ConfigSourcesAsset>(Constants.PersistentAssetPath);
-        if (_persistentSources == null)
-        {
-            _persistentSources = ScriptableObject.CreateInstance<ConfigSourcesAsset>();
-            AssetDatabase.CreateAsset(_persistentSources, Constants.PersistentAssetPath);
-            AssetDatabase.SaveAssets();
-            Debug.Log("[ConfigSourceRegistry] Created persistent ConfigSources.asset automatically.");
-        }
-    }
-
-    private static void EnsureFolderPathExists(string path)
-    {
-        if (string.IsNullOrEmpty(path))
-        {
-            return;
-        }
-
-        string[] parts = path.Split('/');
-        string currentPath = parts[0];
-        for (int i = 1; i < parts.Length; i++)
-        {
-            string nextPath = $"{currentPath}/{parts[i]}";
-            if (!AssetDatabase.IsValidFolder(nextPath))
-            {
-                AssetDatabase.CreateFolder(currentPath, parts[i]);
-            }
-            currentPath = nextPath;
-        }
+        AssetFactory.GetOrCreateAsset<ConfigSourcesAsset>(Constants.PersistentAssetPath, Constants.ResourcePath);
     }
 #endif
 
@@ -121,8 +93,11 @@ public static class ConfigSourceRegistry
             src(builder);
         }
 
-        _builtInSources.Add(("Project settings", asset.environment));
-        builder.AddJson(asset.environment);
+        if (asset.environment.IsValidJson())
+        {
+            _builtInSources.Add(("Project settings", asset.environment));
+            builder.AddJson(asset.environment);
+        }
 
         if (commandLineArgs?.Length > 0)
         {

@@ -1,6 +1,4 @@
-using System.IO;
 using UnityEditor;
-using UnityEngine;
 
 #if UNITY_EDITOR
 [InitializeOnLoad]
@@ -14,12 +12,7 @@ internal static class ConfigsEditorInitializer
 
     private static void BuildFromAsset()
     {
-        ConfigsAsset asset = AssetDatabase.LoadAssetAtPath<ConfigsAsset>(Constants.ProjectConfigAssetPath);
-
-        if (asset == null && !File.Exists(Constants.ProjectConfigAssetPath))
-        {
-            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<ConfigsAsset>(), Constants.ProjectConfigAssetPath);
-        }
+        ConfigsAsset asset = AssetFactory.GetOrCreateAsset<ConfigsAsset>(Constants.ProjectConfigAssetPath, Constants.ResourcePath);
 
         ConfigsLoader.LoadAndApply(asset, null);
     }
