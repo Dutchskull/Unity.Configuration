@@ -1,14 +1,12 @@
 using ConfigToJson;
 using Microsoft.Extensions.Configuration;
 using System.Collections.Generic;
-using System.IO;
 using UnityEditor;
 using UnityEngine;
 
 public static class ProjectConfigSettingsProvider
 {
     private static string _resolvedJson;
-    private static Vector2 _scroll;
 
     [SettingsProvider]
     public static SettingsProvider CreateProvider() =>
@@ -21,8 +19,6 @@ public static class ProjectConfigSettingsProvider
 
     private static void OnGUI()
     {
-        _scroll = EditorGUILayout.BeginScrollView(_scroll);
-
         ConfigsAsset asset = GetOrCreateAsset();
         if (asset == null)
         {
@@ -40,9 +36,6 @@ public static class ProjectConfigSettingsProvider
             asset.environment = json;
         }
 
-        IConfigurationRoot config = ConfigsLoader.BuildConfig(asset);
-        _resolvedJson = config.ToJsonString();
-
         EditorGUILayout.Space(10);
         EditorGUILayout.LabelField("Configuration Sources", EditorStyles.boldLabel);
 
@@ -53,14 +46,14 @@ public static class ProjectConfigSettingsProvider
         }
         else
         {
-            foreach ((string desc, string content) in sources)
+            foreach ((string description, string content) in sources)
             {
-                if (desc.Equals("Project settings"))
+                if (description.Equals("Project settings"))
                 {
                     continue;
                 }
 
-                EditorGUILayout.LabelField("• " + desc, EditorStyles.miniBoldLabel);
+                EditorGUILayout.LabelField("• " + description, EditorStyles.miniBoldLabel);
                 if (!string.IsNullOrWhiteSpace(content))
                 {
                     EditorGUI.BeginDisabledGroup(true);
@@ -75,6 +68,9 @@ public static class ProjectConfigSettingsProvider
                 EditorGUILayout.Space(5);
             }
         }
+
+        IConfigurationRoot config = ConfigsLoader.BuildConfig(asset);
+        _resolvedJson = config.ToJsonString();
 
         if (!string.IsNullOrEmpty(_resolvedJson))
         {
@@ -91,27 +87,7 @@ public static class ProjectConfigSettingsProvider
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
         }
-
-        EditorGUILayout.EndScrollView();
     }
 
-    private static ConfigsAsset GetOrCreateAsset()
-    {
-        ConfigsAsset asset = AssetDatabase.LoadAssetAtPath<ConfigsAsset>(Constants.ProjectConfigAssetPath);
-        if (asset != null)
-        {
-            return asset;
-        }
-
-        string dir = Path.GetDirectoryName(Constants.ProjectConfigAssetPath);
-        if (!AssetDatabase.IsValidFolder(dir))
-        {
-            AssetDatabase.CreateFolder("Assets", "Config");
-        }
-
-        asset = ScriptableObject.CreateInstance<ConfigsAsset>();
-        AssetDatabase.CreateAsset(asset, Constants.ProjectConfigAssetPath);
-        AssetDatabase.SaveAssets();
-        return asset;
-    }
+    private static ConfigsAsset GetOrCreateAsset() => AssetFactory.GetOrCreateAsset<ConfigsAsset>(Constants.ProjectConfigAssetPath, Constants.ResourcePath);
 }
