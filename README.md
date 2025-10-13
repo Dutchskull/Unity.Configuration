@@ -140,10 +140,6 @@ Resolved Configuration
 - Works in both **Editor** and **Runtime**
 - Compatible with **Reflex**, **Zenject**, or plain `MonoBehaviour` setup
 
-## 🧱 License
-
-MIT License © 2025 [Dutchskull](https://github.com/Dutchskull)
-
 ## 💬 Feedback & Contributions
 
 Pull requests, suggestions, and issues are welcome!
