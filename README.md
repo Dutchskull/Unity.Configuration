@@ -20,7 +20,6 @@ You can install this package directly from GitHub using Unity’s Package Manage
    **Window → Package Manager**  
 2. Click the **+** button → **Add package from Git URL...**  
 3. Paste the following URL: [https://github.com/Dutchskull/Unity.Configuration.git?path=/Unity.Configuration/Packages/Unity.Configuration](https://github.com/Dutchskull/Unity.Configuration.git?path=/Unity.Configuration/Packages/Unity.Configuration)
-
 4. Click **Add** — Unity will automatically download and install the package.
 
 ## 🧭 Where to Find It
