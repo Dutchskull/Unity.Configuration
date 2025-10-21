@@ -8,10 +8,7 @@ public static class EditorConfigSourceRegistration
     {
         string editorJson = "{ \"Editor:Mode\": \"DevTools\" }";
 
-        ConfigSourceRegistry.RegisterSource(
-            builder => builder.AddJson(editorJson),
-            "Editor JSON (from EditorConfigSourceRegistration)"
-        );
+        ConfigSourceRegistry.RegisterSource(builder => builder.AddJson(editorJson), "Editor JSON (from EditorConfigSourceRegistration)");
     }
 }
 #endif

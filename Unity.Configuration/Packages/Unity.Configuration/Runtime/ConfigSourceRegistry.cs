@@ -6,17 +6,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using UnityEngine;
 using ConfigToJson;
+using UnityEngine.Events;
 
 #if UNITY_EDITOR
 [InitializeOnLoad]
 #endif
 public static class ConfigSourceRegistry
 {
-    private static ConfigSourcesAsset _persistentSources;
+    private static ConfigsAsset _persistentSources;
 
-    private static readonly List<Action<IConfigurationBuilder>> _registeredSourceBuilders = new();
     private static readonly List<(string description, string content)> _registeredSources = new();
     private static readonly List<(string description, string content)> _builtInSources = new();
 
@@ -35,50 +34,34 @@ public static class ConfigSourceRegistry
 #if UNITY_EDITOR
         EnsurePersistentAssetExists();
 #endif
-        LoadPersistentSources();
     }
 
 #if UNITY_EDITOR
     private static void EnsurePersistentAssetExists()
     {
-        AssetFactory.GetOrCreateAsset<ConfigSourcesAsset>(Constants.PersistentAssetPath, Constants.ResourcePath);
+        _persistentSources = AssetFactory.GetOrCreateAsset<ConfigsAsset>(Constants.ProjectConfigAssetPath, Constants.ResourcePath);
     }
 #endif
 
-    private static void LoadPersistentSources()
-    {
-        _persistentSources = Resources.Load<ConfigSourcesAsset>("ConfigSources");
-        if (_persistentSources == null)
-        {
-            return;
-        }
-
-        foreach (ConfigSourcesAsset.JsonSource src in _persistentSources.jsonSources)
-        {
-            if (!string.IsNullOrWhiteSpace(src.json))
-            {
-                RegisterSource(b => b.AddJson(src.json), $"Persistent JSON: {src.name}");
-            }
-        }
-    }
-
-    public static void RegisterSource(Action<IConfigurationBuilder> sourceBuilder, string description = null, string content = null)
+    public static void RegisterSource(UnityAction<IConfigurationBuilder> sourceBuilder, string key)
     {
         if (sourceBuilder == null)
         {
             throw new ArgumentNullException(nameof(sourceBuilder));
         }
 
-        _registeredSourceBuilders.Add(sourceBuilder);
+        UnityEvent<IConfigurationBuilder> unityEvent = new();
+        unityEvent.AddListener(sourceBuilder);
+        _persistentSources.registeredSourceBuilders.Add(key, unityEvent);
 
         ConfigurationBuilder builder = new();
-        sourceBuilder(builder);
-        _registeredSources.Add((description ?? sourceBuilder.Method.Name ?? "Unnamed Source", builder.Build().ToJsonString()));
+        sourceBuilder.Invoke(builder);
+        _registeredSources.Add((key, builder.Build().ToJsonString()));
     }
 
     public static void ClearCustomSources()
     {
-        _registeredSourceBuilders.Clear();
+        _persistentSources.registeredSourceBuilders.Clear();
         _registeredSources.Clear();
     }
 
@@ -88,9 +71,9 @@ public static class ConfigSourceRegistry
 
         _builtInSources.Clear();
 
-        foreach (Action<IConfigurationBuilder> src in _registeredSourceBuilders)
+        foreach (StringUnityEventPair src in _persistentSources.registeredSourceBuilders)
         {
-            src(builder);
+            src.value.Invoke(builder);
         }
 
         if (asset.environment.IsValidJson())
